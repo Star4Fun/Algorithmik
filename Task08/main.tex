@@ -1,0 +1,181 @@
+\documentclass{Group_Templ}
+
+\setlength{\parindent}{0pt}
+\begin{document}
+
+\section*{Exercise 8.2 - NP-completeness of ILP}
+Given: The following decision problem is NP-complete:
+
+\[
+	\exists x \in \{0,1\}^n : Ax \le b \land c^T x \ge \lambda
+\]
+
+To prove: The following decision problem is also NP-complete:
+
+\[
+	\exists x \in \{0,1\}^n : Ax \le b
+\]
+
+1. Polynominal-time reduction
+First, we transform the additional inequality:
+\[
+c^Tx\ge \lambda \Leftrightarrow -c^T x\le -\lambda
+\]
+
+We then construct a new matrix A' and a new vector b' by extending the original matrix and vector:
+
+\[
+	A'=\begin{pmatrix}A \\ -c^T \end{pmatrix} \in \mathbb{Z}^{(m+1)\times n}
+\]
+
+\[
+	b'=\begin{pmatrix}b \\ -\lambda \end{pmatrix} \in \mathbb{Z}^{m+1}
+\]
+
+This allows us to integrate the additional inequality into the existing system of inequalities.
+
+The transformation only requires copying A and b, negating the entries of c and negating $\lambda$. Therefore, the transformation can be performed in polynomial time.
+
+2. Correctness of the reduction
+
+For every vector $x \in \{0,1\}^n$, the following equivalence holds:
+
+\begin{flalign*}
+	A'x\le b' &\Leftrightarrow Ax\le b \land -c^Tx \le -\lambda \\
+	&\Leftrightarrow Ax\le b \land c^T x \ge \lambda
+\end{flalign*}
+
+Consequently, a feasible solution to the original problem exists if and only if a feasible solution to the transformed problem exists.
+
+Thus, both decision problems return the same yes/no answer.
+
+Since the original problem is NP-complete and we have established a correct polynomial-time reduction, the target problem is NP-hard.
+
+3. Membership in NP
+
+Given a candidate solution x, we can verify in polynomial time whether:
+\begin{itemize}
+	\item All entries of x belong to \{0, 1\}.
+	\item The system of inequalities $Ax\le b$ is satisfied.
+\end{itemize}
+
+The matrix-vector multiplication and the subsequent component-wise comparison require a polynomial number of arithmetic operations. Considering the bit lengths of the integers, the verification still requires only polynomial time.
+
+Therefore, the decision problem belongs to NP.
+
+4. Conclusion
+Since the decision problem is both NP-hard and belongs to NP, it is NP-complete.
+
+\section*{Exercise 8.3 - Total unimodularity examples}
+\begin{enumerate}
+	\item The determinant of the entire $3 \times 3$ matrix is
+	$\det(A) = 0$, which belongs to $\{-1, 0, 1\}$.
+	
+	Since every row and column contains exactly one zero,
+	removing one row and one column removes at most two
+	of the three zeros. Therefore, every $2 \times 2$
+	submatrix contains at least one zero.
+	
+	Since all entries belong to $\{-1, 0, 1\}$ and at least
+	one of the two products in the determinant formula
+	$ad-bc$ is zero, the determinant can only belong to
+	$\{-1, 0, 1\}$.
+	
+	Every $1 \times 1$ submatrix consists of a single entry
+	from $\{-1, 0, 1\}$. Therefore, its determinant also
+	belongs to this set.
+	
+	Since the condition holds for all three possible
+	submatrix sizes, $A$ is totally unimodular.
+	
+	\item Since $\det(B) = -2 \notin \{-1, 0, 1\}$,
+	matrix $B$ is not totally unimodular.
+\end{enumerate}
+
+\section*{Exercise 8.4 - One matrix - two polytopes}
+\begin{enumerate}
+	\item Consider the submatrix M consisting of the first three rows of A:
+	\[
+	M= \begin{pmatrix}1 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 1 \end{pmatrix}
+	\]
+	Since
+	\[
+	det(M)=-2\notin\{-1, 0, 1\}
+	\]
+	the matrix A is not totally unimodular.
+	\item We choose the following integer vector:
+	\[
+	b=\begin{pmatrix}
+		1 \\ 1 \\ 1 \\ 0 \\ 0 \\ 0	
+	  \end{pmatrix} \in \mathbb{Z}^6
+	\]
+	The resulting system of inequalities is:
+	\begin{flalign*}
+		x_1+x_2&\le 1 \\
+		x_1+x_3&\le 1 \\
+		x_2+x_3&\le 1 \\
+		x_1,x_2,x_3 &\ge 0
+	\end{flalign*}
+	To determine a vertex, we consider the first three inequalities as equalities:
+	\begin{flalign*}
+		x_1+x_2&= 1 \\
+		x_1+x_3&= 1 \\
+		x_2+x_3&= 1
+	\end{flalign*}
+	Subtracting the second equation from the first gives:
+	\[
+		x_2=x_3
+	\]
+	Substituting this into the third equation yields:
+	\[
+		2x_3=1 \Leftrightarrow x_3=\frac{1}{2}
+	\]
+	Consequently, we obtain:
+	
+	\[
+	x^*=\begin{pmatrix}
+		\frac{1}{2} \\ \frac{1}{2} \\ \frac{1}{2}	
+	\end{pmatrix} \in \mathbb{R}^3
+	\]
+	The vector $x^*$ satisfies all six inequalities and is therefore feasible.
+	
+	Since the first three constraints are tight and their corresponding rows are linearly independent ($det(M)=-2\neq0$), $x^*$ is a vertex of the polytope.
+	
+	Since $x^*\notin \mathbb{Z}^3$, the polytope has a non-integral vertex.
+	
+	The vertex is directly related to the submatrix M from the first part, since it is the unique solution of 
+	\[
+	Mx^*=\begin{pmatrix}
+		1 \\ 1 \\ 1	
+	\end{pmatrix}
+	\]
+	\item We need to find a vector $b \in \mathbb{Z}^6$ such that the polytope
+	$P(b)=\{x\in \mathbb{R}^3: Ax\le b\}$
+	is nonempty and all of its vertices have integer coordinates.
+	
+	We choose the following integer vector:
+	\[
+	b= \begin{pmatrix}0 \\ 0 \\ 0 \\ 0 \\ 0 \\ 0 \end{pmatrix}\in \mathbb{Z}^6
+	\]
+	
+	The resulting system of inequalities is:
+	\begin{flalign*}
+		x_1+x_2&\le 0 \\
+		x_1+x_3&\le 0 \\
+		x_2+x_3&\le 0 \\
+		x_1,x_2,x_3 &\ge 0
+	\end{flalign*}
+	Since all variables are non-negative, the first three inequalities can only be satisfied if
+	\[
+	x_1=x_2=x_3=0
+	\]
+	Consequently,
+	\[
+	P(b)=\left\{\begin{pmatrix}0 \\ 0 \\ 0\end{pmatrix}\right\}
+	\]
+	The polytope is nonempty and its only vertex has integer coordinates. Therefore, $P(b)$ is a nonempty integral polytope.
+	
+\end{enumerate}
+
+
+\end{document}
