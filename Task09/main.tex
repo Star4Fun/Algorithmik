@@ -1,0 +1,154 @@
+\documentclass{Group_Templ}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\begin{document}
+
+\section*{Exercise 9.4}
+\begin{enumerate}
+\item
+Objective function:
+\[c_i = p_i\]
+
+Constraint matrix:
+\[
+A_{j,i} =
+\begin{cases}
+	1 & \text{if } t_i \le t_j < u_i \\
+	0 & \text{otherwise}
+\end{cases}
+\quad i,j \in \{1,\dots,n\}
+\]
+
+Right-hand side:
+\[b_j = 1 \quad j \in \{1,\dots,n\}\]
+
+Thus:
+\begin{itemize}
+	\item $A \in \{0,1\}^{n \times n}$
+	\item $b = (1,\dots,1)^T$
+	\item $c = (p_1,\dots,p_n)^T$
+\end{itemize}
+
+The resulting ILP is:
+\[
+\max \{c^T x \mid Ax \le b,\ x \in \{0,1\}^n\}
+\]
+
+The constraints ensure that at most one selected activity
+is active at each start time, preventing any overlap.
+\item We sort the rows of $A$ by their starting times $t_j$. Thus, all ones in each column are consecutive.
+
+Let $B$ be an arbitrary square submatrix of $A$. The ones in each column of $B$ are still consecutive. From bottom to top, we subtract the previous row from each row except the first one. This does not change the determinant.
+
+The resulting matrix $B'$ contains at most one $+1$ and one $-1$ per column. Therefore, according to Theorem 1 (Script: Max-flow Min-cut), with all rows in $Q_1$,
+\[
+\det(B) = \det(B') \in \{-1,0,1\}.
+\]
+Hence, $A$ is totally unimodular.
+
+Since $b$ is integral and adding the bounds
+$0 \leq x_i \leq 1$ preserves total unimodularity,
+the LP relaxation has an integral optimal solution
+(Corollary 1, Script: ILPs and Applications).
+Therefore, the problem can be solved in polynomial time.
+
+\end{enumerate}
+
+\subsection*{Exercise 9.5}
+
+Let $x_i \in \{0,1\}$ indicate whether node $i$
+is part of the dominating set.
+
+Objective function:
+\[c_i = 1 \quad i \in \{1,\dots,n\}\]
+
+Constraint matrix:
+\[A = M + I_n\]
+
+Right-hand side:
+\[b = (1,\dots,1)^T\]
+
+The identity matrix is added to the adjacency matrix
+because each selected node also covers itself.
+
+The resulting ILP is:
+\[
+\min \{c^T x \mid Ax \geq b,\ x \in \{0,1\}^n\}
+\]
+
+The relaxed LP is:
+\[
+\min \{c^T x \mid Ax \geq b,\ x \in [0,1]^n\}
+\]
+\newpage
+Both problems are solved using the HiGHS solver
+provided by scipy.optimize.linprog.
+
+\begin{lstlisting}[
+	frame=lines,
+	backgroundcolor=\color{lightgray},
+	basicstyle=\ttfamily\small
+	]
+import numpy as np
+from scipy.optimize import linprog
+
+M = np.loadtxt("adjacency-matrix.txt")
+n = len(M)
+
+A = M + np.eye(n)
+b = np.ones(n)
+c = np.ones(n)
+
+ilp = linprog(c, A_ub=-A, b_ub=-b,
+bounds=(0, 1),
+integrality=1,
+method="highs")
+
+print(ilp.x)
+print(ilp.fun)
+
+print("\n==============================================\n")
+
+lp = linprog(c, A_ub=-A, b_ub=-b,
+bounds=(0, 1),
+method="highs")
+
+print(lp.x)
+print(lp.fun)
+print("Integrality gap:", ilp.fun / lp.fun)
+
+\end{lstlisting}
+
+Output:
+\begin{lstlisting}[
+	frame=lines,
+	backgroundcolor=\color{lightgray},
+	basicstyle=\ttfamily\small
+	]
+	[0. 0. 0. 0. 0. 0. 0. 1. 1. 0. 1. 0.]
+	3.0
+	
+	==============================================
+	
+	[ 0. -0. 0. 0. -0. -0. -0. 0.5 0.5 -0. 0.5 0.5]
+	2.0
+	Integrality gap: 1.5
+\end{lstlisting}
+
+The ILP selects nodes 8, 9 and 11.
+All remaining nodes have at least one of these nodes
+as a neighbour.
+Thus, the minimum dominating set contains three nodes.
+
+The relaxed LP has an objective value of 2.
+Therefore, the integrality gap is:
+\[
+\frac{M_{\mathrm{int}}}{M_{\mathrm{frac}}}
+= \frac{3}{2} = 1.5
+\]
+
+
+
+\end{document}
